@@ -60,19 +60,19 @@ const icon=i=>'<svg viewBox="0 0 32 32" width="30" height="30" fill="none" strok
 const bar=(a,b)=>'<div class="bar"><i style="width:'+a/b*100+'%"></i></div>'
 function home(){
  let n=count(lessons),l=lessons[st.last]||lessons[0];if(right(l.q))l=lessons.slice(l.n+1).find(x=>!right(x.q))||lessons.find(x=>!right(x.q))||l
- return '<section class="hero"><div class="intro"><div class="eyebrow"><i></i>经济学原理　/　期末复习</div><h1>宏观经济学</h1><p>从一顿饭的价格，读懂整个经济的运行。</p><div class="facts">'+chapters.length+' 章 <em></em> '+lessons.length+' 个知识点 <em></em> '+bank.length+' 道练习</div>'+go(link(l),(n||st.last?'继续学习':'开始学习')+' <span>→</span>','primary')+go('#notes','宏观笔记精读 ↗','readnotes')+'</div><img src="cover.svg" alt="银行、钱币与增长曲线的线描插画"></section>'+launchpad()+essayMenu()+'<div class="row sectionhead"><h2>课程目录</h2><div class="progress">随堂题答对 <b>'+n+' / '+lessons.length+'</b>'+bar(n,lessons.length)+'</div></div><div class="grid">'+chapters.map(c=>card(c,false)).join('')+'</div><details class="about"><summary>学习顺序与资料范围</summary><p>建议按章节顺序学习。每节先读原理，再独立复算例题，最后做随堂题。每章 6 道综合题和 3 道笔记变式题，做错后可回到对应知识点重练。进度以最近一次提交为准。</p><p>前八章依据本次提供的宏观经济学课件编写，第九章依据 12 月 31 日作业和 2025 秋笔记第 27 讲编写。各章结合第 18 至 27 讲补充例子与辨析，涉及不同记号时以本学期课件为准。页码按原 PDF 页序计。两份同名作业按日期区分。案例、模拟题及评分标准用于自学，未获教师审定。本站不含此前的微观经济学内容。</p></details>'
+ return '<section class="hero"><div class="intro"><div class="eyebrow"><i></i>经济学原理　/　期末复习</div><h1>宏观经济学</h1><p>从一顿饭的价格，读懂整个经济的运行。</p><div class="facts">'+chapters.length+' 章 <em></em> '+lessons.length+' 个知识点 <em></em> '+bank.length+' 道练习</div>'+go(link(l),(n||st.last?'继续学习':'开始学习')+' <span>→</span>','primary')+go('#notes','宏观笔记精读 ↗','readnotes')+'</div><img src="cover.svg" alt="银行、钱币与增长曲线的线描插画"></section>'+launchpad()+CurveLab.entry()+essayMenu()+'<div class="row sectionhead"><h2>课程目录</h2><div class="progress">随堂题答对 <b>'+n+' / '+lessons.length+'</b>'+bar(n,lessons.length)+'</div></div><div class="grid">'+chapters.map(c=>card(c,false)).join('')+'</div><details class="about"><summary>学习顺序与资料范围</summary><p>建议按章节顺序学习。每节先读原理，再独立复算例题，最后做随堂题。每章 6 道综合题和 3 道笔记变式题，做错后可回到对应知识点重练。进度以最近一次提交为准。</p><p>前八章依据本次提供的宏观经济学课件编写，第九章依据 12 月 31 日作业和 2025 秋笔记第 27 讲编写。各章结合第 18 至 27 讲补充例子与辨析，涉及不同记号时以本学期课件为准。页码按原 PDF 页序计。两份同名作业按日期区分。案例、模拟题及评分标准用于自学，未获教师审定。本站不含此前的微观经济学内容。</p></details>'
 }
 function card(c,practice){
  let qs=practice?c.qs:c.ls.map(l=>l.q),n=qs.filter(right).length
  return go(practice?'#practice/'+c.i:link(c.ls.find(l=>!right(l.q))||c.ls[0]),'<div class="row"><span class="index">'+('第 '+num(c.i)+' 章')+'</span><div class="symbol">'+icon(c.i)+'</div></div><h3>'+c.title+'</h3><p>'+c.sub+'</p><div class="row cardfoot"><span>'+ (practice?'答对 '+n+' / '+c.qs.length+' 题':c.ls.length+' 个知识点　·　'+c.qs.length+' 道章末题')+'</span><span class="arrow">'+(n===qs.length?'✓':'→')+'</span></div>'+bar(n,qs.length),'card tone'+(c.i%3))
 }
 function side(c,l){
- return '<aside><details '+(innerWidth>820?'open':'')+'><summary>章节导航</summary>'+chapters.map(ch=>'<div class="group '+(ch===c?'selected':'')+'">'+go(link(ch.ls[0]),num(ch.i)+'　'+ch.title,'chapter')+(ch===c?ch.ls.map(x=>go(link(x),(right(x.q)?'✓　':(x.i+1)+'　')+x.title,l===x?'current':'')).join('')+go('#practice/'+c.i,'章末练习　→')+go('#essays/c'+(c.i+1),'本章简答题　→'):'')+'</div>').join('')+'</details></aside>'
+ return '<aside><details '+(innerWidth>820?'open':'')+'><summary>章节导航</summary>'+chapters.map(ch=>'<div class="group '+(ch===c?'selected':'')+'">'+go(link(ch.ls[0]),num(ch.i)+'　'+ch.title,'chapter')+(ch===c?ch.ls.map(x=>go(link(x),(right(x.q)?'✓　':(x.i+1)+'　')+x.title,l===x?'current':'')).join('')+(c.i>=7?go(c.i===7?'#motion/deficit':'#motion/exports','曲线分步动画　→'):'')+go('#practice/'+c.i,'章末练习　→')+go('#essays/c'+(c.i+1),'本章简答题　→'):'')+'</div>').join('')+'</details></aside>'
 }
 function labFor(l){return l.n===58?9:l.n===26?10:l.c.i}
 function article(l){
  const c=l.c;st.last=l.n;save()
- return '<div class="layout">'+side(c,l)+'<article><div class="crumb">'+go('#home','课程目录')+'　/　'+c.title+'</div><div class="eyebrow">'+num(c.i)+' · '+num(l.i)+'　 '+locator(l)+'</div><h1>'+l.title+'</h1><p class="lead">'+l.lead+'</p><h3>原理推导</h3>'+paras(l.body)+'<div class="formula">'+l.formula+'</div><h3>用例子理解</h3>'+paras(l.example)+'<div class="trap"><b>易错点</b>'+l.trap+'</div>'+noteBlock(l)+sublinks(l)+'<details class="demo" '+([4,0,3,0,3,2,4,0,2][c.i]===l.i||labFor(l)>8?'open':'')+'><summary>互动演示 · '+labs[labFor(l)][0]+'</summary>'+lab(labFor(l))+'</details><h3 id="quiz">随堂练习</h3>'+question(l.q,0,false)+(l.note?'<h3 id="try">笔记变式题</h3>'+question(l.note.q,0,false):'')+'<div class="row next">'+(l.n?go(link(lessons[l.n-1]),'← 上一节'):'<span></span>')+(l.i+1===c.ls.length?go('#practice/'+c.i,'进入章末练习 →','primary'):go(link(lessons[l.n+1]),'下一节 →','primary'))+'</div></article></div>'
+ return '<div class="layout">'+side(c,l)+'<article><div class="crumb">'+go('#home','课程目录')+'　/　'+c.title+'</div><div class="eyebrow">'+num(c.i)+' · '+num(l.i)+'　 '+locator(l)+'</div><h1>'+l.title+'</h1><p class="lead">'+l.lead+'</p>'+CurveLab.lessonLink(l)+'<h3>原理推导</h3>'+paras(l.body)+'<div class="formula">'+l.formula+'</div><h3>用例子理解</h3>'+paras(l.example)+'<div class="trap"><b>易错点</b>'+l.trap+'</div>'+noteBlock(l)+sublinks(l)+'<details class="demo" '+([4,0,3,0,3,2,4,0,2][c.i]===l.i||labFor(l)>8?'open':'')+'><summary>互动演示 · '+labs[labFor(l)][0]+'</summary>'+lab(labFor(l))+'</details><h3 id="quiz">随堂练习</h3>'+question(l.q,0,false)+(l.note?'<h3 id="try">笔记变式题</h3>'+question(l.note.q,0,false):'')+'<div class="row next">'+(l.n?go(link(lessons[l.n-1]),'← 上一节'):'<span></span>')+(l.i+1===c.ls.length?go('#practice/'+c.i,'进入章末练习 →','primary'):go(link(lessons[l.n+1]),'下一节 →','primary'))+'</div></article></div>'
 }
 const paras=s=>s.split('~').map(p=>'<p>'+p+'</p>').join('')
 function compare(q,a){
@@ -141,11 +141,13 @@ function errors(){
  let qs=bank.filter(wrong)
  return '<div class="narrow">'+heading('查漏补缺','错题本',qs.length?'共有 '+qs.length+' 道待复习。重做时隐藏解析，答对后自动移出。简答题按自评结果记录。':'暂无待复习题。答错的题目和没有拿满分的简答题会出现在这里。')+(qs.length?qs.map(q=>'<div class="errorrow"><div><small>第 '+num(q.l.c.i)+' 章　·　'+q.type+'</small><h4>'+q.prompt+'</h4>'+go(reviewLink(q),'回看讲解　↗')+'</div><button class="outline redo" data-id="'+q.id+'">重做</button></div>').join(''):go('#practice','去做练习 →','primary'))+'</div>'
 }
-function updateNav(){let r=location.hash.slice(1).split('/')[0]||'home';$('#nav').innerHTML=routes.map((route,j)=>go('#'+route,titles[j]+(j===3&&bank.some(wrong)?'<sup>'+bank.filter(wrong).length+'</sup>':''),route===(r==='final'?'exam':['essay','essays'].includes(r)?'practice':['lesson','notes','pages','review','point'].includes(r)?'home':r)?'active':'')).join('')}
+function updateNav(){let r=location.hash.slice(1).split('/')[0]||'home';$('#nav').innerHTML=routes.map((route,j)=>go('#'+route,titles[j]+(j===3&&bank.some(wrong)?'<sup>'+bank.filter(wrong).length+'</sup>':''),route===(r==='final'?'exam':['essay','essays'].includes(r)?'practice':['motion','lesson','notes','pages','review','point'].includes(r)?'home':r)?'active':'')).join('')}
 function render(top=true){
+ CurveLab.dispose()
  let [r,arg]=location.hash.slice(1).split('/'),c=chapters[+arg],l=lessons[+arg]
  updateNav()
- if(r==='lesson'&&l){root.innerHTML=article(l);bindLab(labFor(l))}
+ if(r==='motion'){CurveLab.mount(arg)}
+ else if(r==='lesson'&&l){root.innerHTML=article(l);bindLab(labFor(l))}
  else if(r==='notes'){root.innerHTML=noteIndex()}
  else if(r==='practice'){root.innerHTML=practice(c);updateCounts()}
  else if(r==='essays'){root.innerHTML=writingIndex(arg)}
@@ -183,7 +185,7 @@ function find(){
  let k=searchText.value.trim().toLowerCase()
  let hits=lessons.filter(l=>[l.title,l.lead,l.body,l.formula,l.example,l.trap,l.c.title,l.q.prompt,...l.c.qs.filter(q=>q.l===l&&q.id[0]!=='N').map(q=>q.prompt)].join(' ').toLowerCase().includes(k))
  let hitsNotes=k?noteSections.filter(n=>[n.title,n.body,n.q.prompt,'第'+n.source+'讲'].join(' ').toLowerCase().includes(k)):[]
- $('#results').innerHTML=hitsNotes.map(n=>go(noteLink(n.l),'<small>笔记第 '+n.source+' 讲　·　'+n.l.c.title+'</small><strong>'+n.title+'</strong>')).join('')+hits.map(l=>go(link(l),'<small>'+num(l.c.i)+' · '+num(l.i)+'　'+l.c.title+'</small><strong>'+l.title+'</strong>')).join('')+(k?details.filter(d=>[d.title,d.body,d.q.prompt,d.q.options].join(' ').toLowerCase().includes(k)).map(d=>go(detailLink(d),'<small>细节题 · '+sources(d)+'</small><strong>'+d.title+'</strong>')).join('')+writingHits(k)+findPages(k):'')||'<p>没有匹配结果，请试试更短的关键词。</p>'
+ $('#results').innerHTML=hitsNotes.map(n=>go(noteLink(n.l),'<small>笔记第 '+n.source+' 讲　·　'+n.l.c.title+'</small><strong>'+n.title+'</strong>')).join('')+hits.map(l=>go(link(l),'<small>'+num(l.c.i)+' · '+num(l.i)+'　'+l.c.title+'</small><strong>'+l.title+'</strong>')).join('')+(k?details.filter(d=>[d.title,d.body,d.q.prompt,d.q.options].join(' ').toLowerCase().includes(k)).map(d=>go(detailLink(d),'<small>细节题 · '+sources(d)+'</small><strong>'+d.title+'</strong>')).join('')+CurveLab.hits(k)+writingHits(k)+findPages(k):'')||'<p>没有匹配结果，请试试更短的关键词。</p>'
 }
 $('#search').onclick=()=>{finder.showModal();searchText.value='';find();searchText.focus()}
 searchText.oninput=find;$('#close').onclick=()=>finder.close();$('#results').onclick=e=>{if(e.target.closest('a'))finder.close()}

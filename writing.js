@@ -46,7 +46,7 @@ function essayPage(q,mode){
  '<div class="writeActions">'+(res?'<button class="outline" id="restart">重新作答</button>':'<button class="primary" id="assess">提交并自评</button><button class="outline" id="onpaper">已在纸上作答</button>')+
  '<span role="status" id="saveStatus">'+(res?.paper?'纸上作答':res?'已提交':st.draft[q.id]?'草稿已保存':'')+'</span></div></section>'
  const guide='<details class="guide" '+(res?'open':'')+'><summary>'+(res?'推导与参考答案':'直接看讲解与得分点')+'</summary>'+
- '<section><h3>逐步推导</h3><ol>'+q.steps.split('~').map(t=>'<li>'+t+'</li>').join('')+'</ol>'+(typeof examDiagram==='function'?examDiagram(q):'')+'</section>'+
+ '<section><h3>逐步推导</h3><ol>'+q.steps.split('~').map(t=>'<li>'+t+'</li>').join('')+'</ol>'+(typeof examDiagram==='function'?examDiagram(q):'')+CurveLab.essayLink(q)+'</section>'+
  '<section class="modelAnswer"><h3>卷面参考答案</h3>'+paras(q.answer)+'</section>'+
  '<section><h3>得分点 <small>每项 2 分 · 共 '+q.points+' 分</small></h3><p class="writeHint">'+(res?'只勾选自己写出的要点。相同含义的表述也可给分。':'先提交答案或选择纸上作答，即可勾选自评。')+' 分值拆分为自评建议。</p>'+
  q.criteria.map((t,j)=>'<label class="writeMark"><input type="checkbox" value="'+j+'" '+(!res?'disabled':res.ticks.includes(j)?'checked':'')+'><span>'+t+'</span><b>2 分</b></label>').join('')+
