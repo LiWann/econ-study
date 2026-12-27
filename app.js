@@ -21,6 +21,7 @@ const noteSections=notesText.trim().split('\n').filter(Boolean).map(row=>{
 })
 const storeKey='macro-reader-v1'
 const {details,paper}=registerPractice()
+const essays=loadEssays()
 const currentExam=()=>location.hash.split('/')[0]==='#final'?st.final:st.exam
 let st={final:null,result:{},draft:{},last:0,exam:null,marked:{}},safe=true
 try{Object.assign(st,JSON.parse(localStorage.getItem(storeKey)||'{}'))}catch{safe=false}
@@ -29,7 +30,7 @@ const score=q=>st.result[q.id]?.pct, right=q=>score(q)===100,wrong=q=>!right(q)&
 const count=ls=>ls.filter(l=>right(l.q)).length, link=l=>'#lesson/'+l.n, go=(href,name,cls='')=>'<a class="'+cls+'" href="'+href+'">'+name+'</a>'
 const titles=['课程目录','章节练习','模拟考试','错题本'],routes=['home','practice','exam','errors']
 const noteLink=l=>link(l)+'/note'
-const reviewLink=q=>q.detail?detailLink(q.detail):q.id.startsWith('N')?noteLink(q.l):link(q.l)
+const reviewLink=q=>q.code?essayHref(q):q.detail?detailLink(q.detail):q.id.startsWith('N')?noteLink(q.l):link(q.l)
 const sourceName=['国民经济核算','长期经济增长','储蓄与投资','金融学基础','货币制度','通货膨胀','失业','开放经济的基本概念','开放经济的基本理论','短期经济波动']
 function noteIndex(){
  const all=noteSections.concat(chapters[8].ls.filter(l=>l.page==='笔记 27').map(l=>({source:27,title:l.title,q:l.q,l})))
@@ -59,14 +60,14 @@ const icon=i=>'<svg viewBox="0 0 32 32" width="30" height="30" fill="none" strok
 const bar=(a,b)=>'<div class="bar"><i style="width:'+a/b*100+'%"></i></div>'
 function home(){
  let n=count(lessons),l=lessons[st.last]||lessons[0];if(right(l.q))l=lessons.slice(l.n+1).find(x=>!right(x.q))||lessons.find(x=>!right(x.q))||l
- return '<section class="hero"><div class="intro"><div class="eyebrow"><i></i>经济学原理　/　期末复习</div><h1>宏观经济学</h1><p>从一顿饭的价格，读懂整个经济的运行。</p><div class="facts">'+chapters.length+' 章 <em></em> '+lessons.length+' 个知识点 <em></em> '+bank.length+' 道练习</div>'+go(link(l),(n||st.last?'继续学习':'开始学习')+' <span>→</span>','primary')+go('#notes','宏观笔记精读 ↗','readnotes')+'</div><img src="cover.svg" alt="银行、钱币与增长曲线的线描插画"></section>'+launchpad()+'<div class="row sectionhead"><h2>课程目录</h2><div class="progress">随堂题答对 <b>'+n+' / '+lessons.length+'</b>'+bar(n,lessons.length)+'</div></div><div class="grid">'+chapters.map(c=>card(c,false)).join('')+'</div><details class="about"><summary>学习顺序与资料范围</summary><p>建议按章节顺序学习。每节先读原理，再独立复算例题，最后做随堂题。每章 6 道综合题和 3 道笔记变式题，做错后可回到对应知识点重练。进度以最近一次提交为准。</p><p>前八章依据本次提供的宏观经济学课件编写，第九章依据 12 月 31 日作业和 2025 秋笔记第 27 讲编写。各章结合第 18 至 27 讲补充例子与辨析，涉及不同记号时以本学期课件为准。页码按原 PDF 页序计。两份同名作业按日期区分。案例、模拟题及评分标准用于自学，未获教师审定。本站不含此前的微观经济学内容。</p></details>'
+ return '<section class="hero"><div class="intro"><div class="eyebrow"><i></i>经济学原理　/　期末复习</div><h1>宏观经济学</h1><p>从一顿饭的价格，读懂整个经济的运行。</p><div class="facts">'+chapters.length+' 章 <em></em> '+lessons.length+' 个知识点 <em></em> '+bank.length+' 道练习</div>'+go(link(l),(n||st.last?'继续学习':'开始学习')+' <span>→</span>','primary')+go('#notes','宏观笔记精读 ↗','readnotes')+'</div><img src="cover.svg" alt="银行、钱币与增长曲线的线描插画"></section>'+launchpad()+essayMenu()+'<div class="row sectionhead"><h2>课程目录</h2><div class="progress">随堂题答对 <b>'+n+' / '+lessons.length+'</b>'+bar(n,lessons.length)+'</div></div><div class="grid">'+chapters.map(c=>card(c,false)).join('')+'</div><details class="about"><summary>学习顺序与资料范围</summary><p>建议按章节顺序学习。每节先读原理，再独立复算例题，最后做随堂题。每章 6 道综合题和 3 道笔记变式题，做错后可回到对应知识点重练。进度以最近一次提交为准。</p><p>前八章依据本次提供的宏观经济学课件编写，第九章依据 12 月 31 日作业和 2025 秋笔记第 27 讲编写。各章结合第 18 至 27 讲补充例子与辨析，涉及不同记号时以本学期课件为准。页码按原 PDF 页序计。两份同名作业按日期区分。案例、模拟题及评分标准用于自学，未获教师审定。本站不含此前的微观经济学内容。</p></details>'
 }
 function card(c,practice){
  let qs=practice?c.qs:c.ls.map(l=>l.q),n=qs.filter(right).length
  return go(practice?'#practice/'+c.i:link(c.ls.find(l=>!right(l.q))||c.ls[0]),'<div class="row"><span class="index">'+('第 '+num(c.i)+' 章')+'</span><div class="symbol">'+icon(c.i)+'</div></div><h3>'+c.title+'</h3><p>'+c.sub+'</p><div class="row cardfoot"><span>'+ (practice?'答对 '+n+' / '+c.qs.length+' 题':c.ls.length+' 个知识点　·　'+c.qs.length+' 道章末题')+'</span><span class="arrow">'+(n===qs.length?'✓':'→')+'</span></div>'+bar(n,qs.length),'card tone'+(c.i%3))
 }
 function side(c,l){
- return '<aside><details '+(innerWidth>820?'open':'')+'><summary>章节导航</summary>'+chapters.map(ch=>'<div class="group '+(ch===c?'selected':'')+'">'+go(link(ch.ls[0]),num(ch.i)+'　'+ch.title,'chapter')+(ch===c?ch.ls.map(x=>go(link(x),(right(x.q)?'✓　':(x.i+1)+'　')+x.title,l===x?'current':'')).join('')+go('#practice/'+c.i,'章末练习　→'):'')+'</div>').join('')+'</details></aside>'
+ return '<aside><details '+(innerWidth>820?'open':'')+'><summary>章节导航</summary>'+chapters.map(ch=>'<div class="group '+(ch===c?'selected':'')+'">'+go(link(ch.ls[0]),num(ch.i)+'　'+ch.title,'chapter')+(ch===c?ch.ls.map(x=>go(link(x),(right(x.q)?'✓　':(x.i+1)+'　')+x.title,l===x?'current':'')).join('')+go('#practice/'+c.i,'章末练习　→')+go('#essays/c'+(c.i+1),'本章简答题　→'):'')+'</div>').join('')+'</details></aside>'
 }
 function labFor(l){return l.n===58?9:l.n===26?10:l.c.i}
 function article(l){
@@ -117,8 +118,8 @@ function bindQuestions(exam){
 }
 function heading(label,title,desc){return '<div class="pagehead"><div class="eyebrow">'+label+'</div><h1>'+title+'</h1><p>'+desc+'</p></div>'}
 function practice(c){
- if(!c)return heading('按章训练','章节练习','每章 6 道作业型综合题和 3 道笔记变式题。先独立作答，再逐题看解析。')+'<div class="grid">'+chapters.map(x=>card(x,true)).join('')+'</div>'
- return '<div class="narrow">'+heading(go('#practice','← 章节练习')+'　 /　 第 '+num(c.i)+' 章',c.title,'对应 '+c.from+' 作业题型　·　不定项选择须全部选对　·　数值可保留两位小数')+go('#review/'+c.i,'本章细节选择题 →','switcher')+'<div class="row sethead">'+go(link(c.ls[0]),'回到本章讲解')+'<b id="counts"></b></div>'+c.qs.map((q,i)=>(i===6?'<h2 class="noteheading">笔记变式题</h2>':'')+question(q,i+1)).join('')+'<div class="row">'+go('#practice','← 全部练习')+(c.i<8?go(link(chapters[c.i+1].ls[0]),'学习下一章 →','primary'):go('#exam','模拟考试 →','primary'))+'</div></div>'
+ if(!c)return heading('按章训练','章节练习','每章 6 道作业型综合题和 3 道笔记变式题。先独立作答，再逐题看解析。')+essayMenu()+'<div class="grid">'+chapters.map(x=>card(x,true)).join('')+'</div>'
+ return '<div class="narrow">'+heading(go('#practice','← 章节练习')+'　 /　 第 '+num(c.i)+' 章',c.title,'对应 '+c.from+' 作业题型　·　不定项选择须全部选对　·　数值可保留两位小数')+go('#essays/c'+(c.i+1),'本章简答题 · 推导与评分 →','switcher')+go('#review/'+c.i,'本章细节选择题 →','switcher')+'<div class="row sethead">'+go(link(c.ls[0]),'回到本章讲解')+'<b id="counts"></b></div>'+c.qs.map((q,i)=>(i===6?'<h2 class="noteheading">笔记变式题</h2>':'')+question(q,i+1)).join('')+'<div class="row">'+go('#practice','← 全部练习')+(c.i<8?go(link(chapters[c.i+1].ls[0]),'学习下一章 →','primary'):go('#exam','模拟考试 →','primary'))+'</div></div>'
 }
 function updateCounts(){let c=chapters[+location.hash.split('/')[1]];if($('#counts')&&c)$('#counts').textContent='已答对 '+c.qs.filter(right).length+' / '+c.qs.length}
 const shuffle=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[a[k],a[j]]=[a[j],a[k]]}return a}
@@ -140,19 +141,24 @@ function errors(){
  let qs=bank.filter(wrong)
  return '<div class="narrow">'+heading('查漏补缺','错题本',qs.length?'共有 '+qs.length+' 道待复习。重做时隐藏解析，答对后自动移出。简答题按自评结果记录。':'暂无待复习题。答错的题目和没有拿满分的简答题会出现在这里。')+(qs.length?qs.map(q=>'<div class="errorrow"><div><small>第 '+num(q.l.c.i)+' 章　·　'+q.type+'</small><h4>'+q.prompt+'</h4>'+go(reviewLink(q),'回看讲解　↗')+'</div><button class="outline redo" data-id="'+q.id+'">重做</button></div>').join(''):go('#practice','去做练习 →','primary'))+'</div>'
 }
-function updateNav(){let r=location.hash.slice(1).split('/')[0]||'home';$('#nav').innerHTML=routes.map((route,j)=>go('#'+route,titles[j]+(j===3&&bank.some(wrong)?'<sup>'+bank.filter(wrong).length+'</sup>':''),route===(r==='final'?'exam':['lesson','notes','pages','review','point'].includes(r)?'home':r)?'active':'')).join('')}
+function updateNav(){let r=location.hash.slice(1).split('/')[0]||'home';$('#nav').innerHTML=routes.map((route,j)=>go('#'+route,titles[j]+(j===3&&bank.some(wrong)?'<sup>'+bank.filter(wrong).length+'</sup>':''),route===(r==='final'?'exam':['essay','essays'].includes(r)?'practice':['lesson','notes','pages','review','point'].includes(r)?'home':r)?'active':'')).join('')}
 function render(top=true){
  let [r,arg]=location.hash.slice(1).split('/'),c=chapters[+arg],l=lessons[+arg]
  updateNav()
  if(r==='lesson'&&l){root.innerHTML=article(l);bindLab(labFor(l))}
  else if(r==='notes'){root.innerHTML=noteIndex()}
  else if(r==='practice'){root.innerHTML=practice(c);updateCounts()}
+ else if(r==='essays'){root.innerHTML=writingIndex(arg)}
+ else if(r==='essay'&&byId['W'+arg]?.code){
+  const q=byId['W'+arg],mode=location.hash.split('/')[2]
+  root.innerHTML=essayPage(q,mode);bindWriting(q,mode)
+ }
  else if(r==='review'){root.innerHTML=detailIndex(c)}
  else if(r==='pages'){root.innerHTML=pageIndex(arg)}
  else if(r==='point'&&details[+arg]){root.innerHTML=detailPage(details[+arg])}
  else if(r==='exam'||r==='final'){
  const mock=r==='final',start=mock?startPaper:newExam
- root.innerHTML=mock?mockPage():'<div class="narrow switcher">'+go('#final','2025 秋题型仿真卷 · 15 道选择 ＋ 10 道简答 →')+'</div>'+examPage();examStatus()
+ root.innerHTML=mock?mockPage():'<div class="narrow switcher">'+go('#essays','简答题专题 · 五组 70 分练习 →')+'<br>'+go('#final','2025 秋题型仿真卷 · 15 道选择 ＋ 10 道简答 →')+'</div>'+examPage();examStatus()
  if($('#start'))$('#start').onclick=start
  if($('#finish')){$('#backtop').onclick=()=>scrollTo(0,0);$('#finish').onclick=()=>{
  let e=currentExam();if(e.done){if(confirm(mock?'重新作答将清空本卷答案，原有错题保留到下次交卷。继续吗？':'重新组卷会替换当前试卷，已记录的练习结果保留。确定继续？'))start();return}
@@ -161,8 +167,8 @@ function render(top=true){
  e.done=true;for(let id of e.ids){e.results[id]=grade(byId[id],e.answers[id]);st.result[id]={...e.results[id]};delete st.marked[id];delete st.draft[id]}save();render()
  }}
  }else if(r==='errors'){
- let q=byId[arg];root.innerHTML=q?'<div class="narrow">'+heading(go('#errors','← 错题本'),q.l.title,'重做后按照最新结果更新错题本。')+question(q,0)+go('#errors','返回错题本 →','outline')+'</div>':errors()
- $$('.redo').forEach(btn=>btn.onclick=()=>{let id=btn.dataset.id;if(st.result[id]){st.marked[id]=true;delete st.result[id];delete st.draft[id]}save();location.hash='errors/'+id})
+ let q=byId[arg];if(q?.code){location.replace(essayHref(q));return}root.innerHTML=q?'<div class="narrow">'+heading(go('#errors','← 错题本'),q.l.title,'重做后按照最新结果更新错题本。')+question(q,0)+go('#errors','返回错题本 →','outline')+'</div>':errors()
+ $$('.redo').forEach(btn=>btn.onclick=()=>{let id=btn.dataset.id;if(st.result[id]){st.marked[id]=true;delete st.result[id];delete st.draft[id]}save();location.hash=byId[id].code?essayHref(byId[id]):'errors/'+id})
  }else root.innerHTML=home()
  bindQuestions(r==='exam'||r==='final');document.title=(root.querySelector('h1')?.textContent||'宏观经济学')+' · 经原自习室';if(top){
  const src=r==='pages'?document.getElementById('source'+location.hash.split('/')[2]):null
@@ -177,7 +183,7 @@ function find(){
  let k=searchText.value.trim().toLowerCase()
  let hits=lessons.filter(l=>[l.title,l.lead,l.body,l.formula,l.example,l.trap,l.c.title,l.q.prompt,...l.c.qs.filter(q=>q.l===l&&q.id[0]!=='N').map(q=>q.prompt)].join(' ').toLowerCase().includes(k))
  let hitsNotes=k?noteSections.filter(n=>[n.title,n.body,n.q.prompt,'第'+n.source+'讲'].join(' ').toLowerCase().includes(k)):[]
- $('#results').innerHTML=hitsNotes.map(n=>go(noteLink(n.l),'<small>笔记第 '+n.source+' 讲　·　'+n.l.c.title+'</small><strong>'+n.title+'</strong>')).join('')+hits.map(l=>go(link(l),'<small>'+num(l.c.i)+' · '+num(l.i)+'　'+l.c.title+'</small><strong>'+l.title+'</strong>')).join('')+(k?details.filter(d=>[d.title,d.body,d.q.prompt,d.q.options].join(' ').toLowerCase().includes(k)).map(d=>go(detailLink(d),'<small>细节题 · '+sources(d)+'</small><strong>'+d.title+'</strong>')).join('')+findPages(k):'')||'<p>没有匹配结果，请试试更短的关键词。</p>'
+ $('#results').innerHTML=hitsNotes.map(n=>go(noteLink(n.l),'<small>笔记第 '+n.source+' 讲　·　'+n.l.c.title+'</small><strong>'+n.title+'</strong>')).join('')+hits.map(l=>go(link(l),'<small>'+num(l.c.i)+' · '+num(l.i)+'　'+l.c.title+'</small><strong>'+l.title+'</strong>')).join('')+(k?details.filter(d=>[d.title,d.body,d.q.prompt,d.q.options].join(' ').toLowerCase().includes(k)).map(d=>go(detailLink(d),'<small>细节题 · '+sources(d)+'</small><strong>'+d.title+'</strong>')).join('')+writingHits(k)+findPages(k):'')||'<p>没有匹配结果，请试试更短的关键词。</p>'
 }
 $('#search').onclick=()=>{finder.showModal();searchText.value='';find();searchText.focus()}
 searchText.oninput=find;$('#close').onclick=()=>finder.close();$('#results').onclick=e=>{if(e.target.closest('a'))finder.close()}
